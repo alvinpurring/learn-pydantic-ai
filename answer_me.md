@@ -18,4 +18,49 @@
     - Universal form that can be used by any technologies
     - safe type, means it can improve codebase understanding during debugging as well.
 - How did we control LLM output pre-structured output era when we wanted JSON? <br>
-    According to my understanding after reading several examples, it seems that the pre-structured output still using human prompt to provide requirements correspond to the expectation results (prompt tricks). However, it's not ended to the prompt matters, somehow, engineers need to do the follow-up post-processing to ensure the output fulfilled the requirements (Backend purpose).
+    According to my understanding after reading several examples, it seems that the pre-structured output still using human prompt to provide requirements correspond to the expectation results (prompt tricks). However, it's not ended to the prompt matters, somehow, engineers need to do the follow-up post-processing to ensure the output fulfilled the requirements (Backend purpose). For example, when we want to obtain output such as
+    ```
+    {
+        "name":string,
+        "age":number
+    }
+    ```
+    during pre-structured output, engineer will do prompt trick such 
+    ```
+    Return ONLY valid JSON.
+    Do not include explanation.
+    Do not include markdown.
+    No backticks.
+    No comments.
+
+    ```
+    The problems come when the output not actually (promising) provide the expected results, but somehow, we can obtain different shape of responses such as
+    ```
+    Here is the JSON you requested:
+
+    {
+        "name": "Alvin",
+        "age": 40
+    }
+
+    or
+
+    {
+        "name":"Alvin",
+        "age":"40 years old"
+    }
+    ```
+- Compare: prompt engineering/few-shot examples vs native structured output <br>
+    According to my current understanding, at least there are 4 important factors to be compared:
+    - Valid JSON <br>
+        prompt engineering : not safe and cannot guarantee obtain the expected results;
+        native structured output : guantee and safe
+    - Type Safety <br>
+        prompt enginering : can hallucinate the types;
+        native structured output : enforced by schema (pydantic in python)
+    - Backend complexity <br>
+        prompt engineering : overwhelming;
+        native structured output : low complexity
+    - Retry
+        prompt engineering : often since the results sometimes not as expected;
+        native structured output : rare (not often as prompt engineering)
